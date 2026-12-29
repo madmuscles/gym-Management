@@ -29,12 +29,13 @@ import {
   RecordPaymentDialog,
   type RecordPaymentInitialValues,
 } from "@/components/payments/RecordPaymentDialog";
-import { formatCurrency } from "@/components/members/member-utils";
+import { formatCurrency, formatDate } from "@/components/members/member-utils";
 
 type PendingFeeRow = PendingFeeQueueItem & {
   id: string;
   name: string;
   mobileNumber: string;
+  joinDate: string;
   category: "Male" | "Female" | "Student";
 };
 
@@ -83,6 +84,7 @@ export function PendingFeesWorkflow({
         id: String(item.member._id ?? ""),
         name: memberValue(item.member, "name"),
         mobileNumber: memberValue(item.member, "mobileNumber"),
+        joinDate: memberValue(item.member, "joinDate"),
         category: memberValue(item.member, "category") as PendingFeeRow["category"],
       })),
     [summary.items]
@@ -111,6 +113,16 @@ export function PendingFeesWorkflow({
       ),
     },
     { accessorKey: "mobileNumber", header: "Mobile Number" },
+    {
+      accessorKey: "joinDate",
+      header: "DOJ",
+      cell: ({ row }) => {
+        const joinDate = row.original.joinDate;
+        return joinDate && !Number.isNaN(new Date(joinDate).getTime())
+          ? formatDate(joinDate)
+          : "—";
+      },
+    },
     { accessorKey: "category", header: "Category" },
     {
       accessorKey: "feeType",

@@ -19,10 +19,6 @@ const attendanceSchema = new Schema(
       default: Date.now,
     },
 
-    timeOut: {
-      type: Date,
-      default: null,
-    },
   },
   {
     timestamps: true,

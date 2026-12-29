@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowDown, Clock3, CreditCard, WalletCards } from "lucide-react";
+import { ArrowDown, Clock3, CreditCard, Download, Users, WalletCards } from "lucide-react";
 
 import type { RevenueData } from "@/actions/payment.actions";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -245,6 +245,35 @@ export function RevenueContent({
           tone="outstanding"
         />
       </RevenueSection>
+
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="grid size-7 place-items-center rounded-lg bg-[#EAF2FF]">
+            <Download className="size-4 text-[#1D64C8]" strokeWidth={1.75} />
+          </span>
+          <h2 className="[font-family:Manrope,var(--font-geist-sans),sans-serif] text-[18px] font-semibold text-[#1D64C8]">
+            Monthly Reports
+          </h2>
+        </div>
+        <SectionCard>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { type: "members", label: "Members", icon: <Users className="size-4" /> },
+              { type: "payments", label: "Payments", icon: <CreditCard className="size-4" /> },
+              { type: "attendance", label: "Attendance", icon: <Clock3 className="size-4" /> },
+            ].map((report) => (
+              <a
+                key={report.label}
+                href={`/api/admin/reports?type=${report.type}&month=${selectedMonth}&year=${selectedYear}`}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#FFAA83] bg-white px-4 py-2 text-[14px] font-semibold text-[#3F0000] transition-colors hover:bg-[#FFF7ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A3412]"
+              >
+                {report.icon}
+                Download {report.label}
+              </a>
+            ))}
+          </div>
+        </SectionCard>
+      </section>
 
       <div className="rounded-xl border border-[#FFAA83] bg-[#FFF7ED] px-4 py-3 text-[14px] font-medium text-[#7C2D12]">
         All amounts are calculated for {selectedLabel}.

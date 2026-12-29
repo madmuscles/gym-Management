@@ -20,7 +20,6 @@ export type AttendanceData = {
   memberId: string | SerializedRecord;
   date: string;
   timeIn: string;
-  timeOut: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -29,10 +28,6 @@ export type MarkAttendanceInput = {
   memberId: string;
   date?: Date | string;
   timeIn?: Date | string;
-};
-
-export type UpdateAttendanceTimeOutInput = {
-  timeOut: Date | string;
 };
 
 export type GetAttendanceFilters = {
@@ -156,105 +151,6 @@ if (!member.isActive) {
   }
 }
 
-export async function checkoutAttendance(
-  id: string
-): Promise<ActionResponse<AttendanceData>> {
-  try {
-    await connectDB();
-
-    if (!isValidObjectId(id)) {
-      return {
-        success: false,
-        message: "Invalid attendance ID.",
-      };
-    }
-
-    const attendance = await Attendance.findByIdAndUpdate(
-      id,
-      { timeOut: new Date() },
-      { new: true, runValidators: true }
-    )
-      .populate("memberId", "name mobileNumber")
-      .lean();
-
-    if (!attendance) {
-      return {
-        success: false,
-        message: "Attendance record not found.",
-      };
-
-    }
-
-    return {
-      success: true,
-      message: "Attendance checkout updated successfully.",
-      data: serialize<AttendanceData>(attendance),
-    };
-  } catch (error) {
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Failed to checkout attendance.",
-    };
-  }
-}
-
-export async function updateAttendanceTimeOut(
-  id: string,
-  data: UpdateAttendanceTimeOutInput
-): Promise<ActionResponse<AttendanceData>> {
-  try {
-    await connectDB();
-
-    if (!isValidObjectId(id)) {
-      return {
-        success: false,
-        message: "Invalid attendance ID.",
-      };
-    }
-
-    const timeOut = new Date(data.timeOut);
-
-    if (Number.isNaN(timeOut.getTime())) {
-      return {
-        success: false,
-        message: "Invalid checkout time.",
-      };
-    }
-
-    const attendance = await Attendance.findByIdAndUpdate(
-      id,
-      { timeOut },
-      { new: true, runValidators: true }
-    )
-      .populate("memberId", "name mobileNumber")
-      .lean();
-
-    if (!attendance) {
-      return {
-        success: false,
-        message: "Attendance record not found.",
-      };
-    }
-
-    return {
-      success: true,
-      message: "Attendance checkout time updated successfully.",
-      data: serialize<AttendanceData>(attendance),
-    };
-  } catch (error) {
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Failed to update checkout time.",
-    };
-  }
-}
-
 export async function deleteAttendance(
   id: string
 ): Promise<ActionResponse> {
@@ -326,7 +222,7 @@ export async function getAttendance(
 
     const attendance = await Attendance.find(query)
       .populate("memberId", "name mobileNumber")
-      .sort({ date: -1, timeIn: -1, createdAt: -1 })
+      .sort({ createdAt: -1, timeIn: -1, date: -1 })
       .lean();
 
     return {

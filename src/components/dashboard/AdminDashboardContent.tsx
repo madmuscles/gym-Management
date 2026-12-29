@@ -14,7 +14,6 @@ import {
 import { DataTable } from "@/components/common/DataTable";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionCard } from "@/components/common/SectionCard";
-import { StatusBadge } from "@/components/common/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,8 +31,6 @@ export interface DashboardAttendanceItem {
   id: string;
   name: string;
   timeIn: string;
-  timeOut: string;
-  status: "Checked In" | "Checked Out";
 }
 
 export interface AdminDashboardContentProps {
@@ -57,22 +54,6 @@ const attendanceColumns: ColumnDef<DashboardAttendanceItem, unknown>[] = [
     ),
   },
   { accessorKey: "timeIn", header: "Time In" },
-  { accessorKey: "timeOut", header: "Time Out" },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => (
-      <StatusBadge
-        variant="Active"
-        label={row.original.status}
-        className={
-          row.original.status === "Checked Out"
-            ? "border-blue-200 bg-blue-50 text-blue-700"
-            : undefined
-        }
-      />
-    ),
-  },
 ];
 
 function ViewAllButton({ href }: { href: string }) {
