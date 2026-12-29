@@ -81,8 +81,6 @@ export default async function AdminDashboardPage() {
         id: record._id,
         name: member.name ?? "Member",
         timeIn: formatTime(record.timeIn),
-        timeOut: formatTime(record.timeOut),
-        status: record.timeOut ? "Checked Out" : "Checked In",
       };
     });
 

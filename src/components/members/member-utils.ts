@@ -18,7 +18,6 @@ export type AttendanceRecord = AttendanceHistoryData & {
   _id?: string;
   date?: string;
   timeIn?: string;
-  timeOut?: string | null;
 };
 
 export function formatDate(value?: string | Date | null) {

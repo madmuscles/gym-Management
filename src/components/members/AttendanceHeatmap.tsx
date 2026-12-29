@@ -123,13 +123,11 @@ export function AttendanceHeatmap({ attendance, year }: AttendanceHeatmapProps) 
                           key={key}
                           title={`${formatDate(date)} | Check In: ${formatTime(
                             record?.timeIn
-                          )} | Check Out: ${formatTime(record?.timeOut)}`}
+                          )}`}
                           className={cn(
                             "size-3.5 rounded-[4px] border transition-colors",
-                            record?.timeOut
-                              ? "border-[#3F7D58]/30 bg-[#3F7D58]"
-                              : record
-                                ? "border-[#3F7D58]/20 bg-[#8EE6A0]"
+                            record
+                              ? "border-[#3F7D58]/20 bg-[#8EE6A0]"
                                 : "border-[#FFAA83]/35 bg-[#FFEADE]"
                           )}
                           aria-label={`${formatDate(date)} attendance ${

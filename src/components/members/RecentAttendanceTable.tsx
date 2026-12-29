@@ -27,11 +27,6 @@ export function RecentAttendanceTable({
       header: "Time In",
       cell: ({ row }) => formatTime(row.original.timeIn),
     },
-    {
-      accessorKey: "timeOut",
-      header: "Time Out",
-      cell: ({ row }) => formatTime(row.original.timeOut),
-    },
   ];
 
   return (

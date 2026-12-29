@@ -58,7 +58,7 @@ export default async function AttendancePage({
     <div className="space-y-4">
       <PageHeader
         title="Attendance"
-        description="Manage check-ins and check-outs without leaving this page."
+        description="Manage member check-ins and attendance history."
       />
 
       {attendanceResponse.success && membersResponse.success ? (
