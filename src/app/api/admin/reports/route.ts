@@ -103,10 +103,40 @@ export async function GET(request: Request) {
         { header: "Monthly Fee", key: "monthlyFee" },
         { header: "Admission Fee", key: "admissionFee" },
         { header: "Admission Fee Paid", key: "admissionFeePaid" },
+        { header: "Pending Months", key: "pendingMonths" },
         { header: "Notes", key: "notes" },
       ];
-      const members = await Member.find({}).sort({ name: 1 }).lean();
+      const [members, monthlyPayments] = await Promise.all([
+        Member.find({}).sort({ name: 1 }).lean(),
+        Payment.find({
+          paymentType: "Monthly",
+          $or: [
+            { paymentForYear: { $lte: year } },
+            { paymentYear: { $lte: year } },
+          ],
+        }).lean(),
+      ]);
+      const paidMonthsByMember = new Map<string, Set<string>>();
+      for (const payment of monthlyPayments) {
+        const paidMonth = payment.paymentForMonth ?? payment.paymentMonth;
+        const paidYear = payment.paymentForYear ?? payment.paymentYear;
+        if (!paidMonth || !paidYear) continue;
+        const memberId = String(payment.memberId);
+        const paidMonths = paidMonthsByMember.get(memberId) ?? new Set<string>();
+        paidMonths.add(`${paidYear}-${paidMonth}`);
+        paidMonthsByMember.set(memberId, paidMonths);
+      }
       for (const member of members) {
+        const joinedAt = new Date(member.joinDate);
+        const firstMonthIndex = joinedAt.getFullYear() * 12 + joinedAt.getMonth();
+        const selectedMonthIndex = year * 12 + month - 1;
+        let pendingMonths = 0;
+        const paidMonths = paidMonthsByMember.get(String(member._id)) ?? new Set<string>();
+        for (let index = firstMonthIndex; index <= selectedMonthIndex; index += 1) {
+          const paidYear = Math.floor(index / 12);
+          const paidMonth = (index % 12) + 1;
+          if (!paidMonths.has(`${paidYear}-${paidMonth}`)) pendingMonths += 1;
+        }
         sheet.addRow({
           name: member.name,
           mobileNumber: member.mobileNumber,
@@ -116,6 +146,7 @@ export async function GET(request: Request) {
           monthlyFee: member.monthlyFee,
           admissionFee: member.admissionFee,
           admissionFeePaid: member.admissionFeePaid ? "Yes" : "No",
+          pendingMonths,
           notes: member.notes,
         });
       }
